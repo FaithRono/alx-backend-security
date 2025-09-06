@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - IP Tracking Security{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .status-badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: bold;
+    }
+    
+    .status-success {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-danger {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .ip-address {
+        font-family: 'Courier New', monospace;
+        background: #f8f9fa;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 2rem;">
+    <h1>Security Dashboard</h1>
+    <p style="color: #666;">Real-time IP tracking and security analytics</p>
+</div>
+
+<!-- Statistics Overview -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_requests_today }}</div>
+        <div class="stat-label">Requests Today</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_requests_week }}</div>
+        <div class="stat-label">Requests This Week</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.unique_ips_today }}</div>
+        <div class="stat-label">Unique IPs Today</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.blocked_ips_count }}</div>
+        <div class="stat-label">Blocked IPs</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.suspicious_ips_count }}</div>
+        <div class="stat-label">Suspicious Activities</div>
+    </div>
+</div>
+
+<!-- Dashboard Grid -->
+<div class="dashboard-grid">
+    <!-- Recent Suspicious Activities -->
+    <div class="card">
+        <div class="card-header">
+            <h3>🚨 Recent Suspicious Activities</h3>
+        </div>
+        <div class="card-body">
+            {% if suspicious_ips %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>IP Address</th>
+                                <th>Reason</th>
+                                <th>Severity</th>
+                                <th>Detected</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for suspicious in suspicious_ips|slice:":10" %}
+                            <tr>
+                                <td><span class="ip-address">{{ suspicious.ip_address }}</span></td>
+                                <td>{{ suspicious.get_reason_display }}</td>
+                                <td>
+                                    <span class="status-badge 
+                                        {% if suspicious.severity == 'HIGH' or suspicious.severity == 'CRITICAL' %}status-danger
+                                        {% elif suspicious.severity == 'MEDIUM' %}status-warning
+                                        {% else %}status-success{% endif %}">
+                                        {{ suspicious.severity }}
+                                    </span>
+                                </td>
+                                <td>{{ suspicious.detected_at|timesince }} ago</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: #666; text-align: center; padding: 2rem;">
+                    No suspicious activities detected recently. ✅
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Blocked IPs -->
+    <div class="card">
+        <div class="card-header">
+            <h3>🛡️ Currently Blocked IPs</h3>
+        </div>
+        <div class="card-body">
+            {% if blocked_ips %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>IP Address</th>
+                                <th>Reason</th>
+                                <th>Blocked</th>
+                                <th>Expires</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for blocked in blocked_ips|slice:":10" %}
+                            <tr>
+                                <td><span class="ip-address">{{ blocked.ip_address }}</span></td>
+                                <td>{{ blocked.reason|truncatechars:30 }}</td>
+                                <td>{{ blocked.blocked_at|timesince }} ago</td>
+                                <td>
+                                    {% if blocked.expires_at %}
+                                        {{ blocked.expires_at|timeuntil }}
+                                    {% else %}
+                                        Permanent
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: #666; text-align: center; padding: 2rem;">
+                    No IPs are currently blocked.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Geographic Analytics -->
+<div class="card">
+    <div class="card-header">
+        <h3>🌍 Top Countries (This Week)</h3>
+    </div>
+    <div class="card-body">
+        {% if stats.top_countries %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                {% for country in stats.top_countries|slice:":8" %}
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #007bff;">{{ country.count }}</div>
+                    <div style="color: #666;">{{ country.country|default:"Unknown" }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: #666; text-align: center;">No geographic data available.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Request Logs -->
+<div class="card">
+    <div class="card-header">
+        <h3>📊 Recent Request Logs</h3>
+    </div>
+    <div class="card-body">
+        {% if recent_logs %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>Path</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Country</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs|slice:":20" %}
+                        <tr>
+                            <td><span class="ip-address">{{ log.ip_address }}</span></td>
+                            <td>{{ log.path|truncatechars:40 }}</td>
+                            <td>
+                                <span style="background: #e9ecef; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.875rem;">
+                                    {{ log.method }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge 
+                                    {% if log.status_code >= 200 and log.status_code < 300 %}status-success
+                                    {% elif log.status_code >= 400 and log.status_code < 500 %}status-warning
+                                    {% elif log.status_code >= 500 %}status-danger
+                                    {% else %}status-success{% endif %}">
+                                    {{ log.status_code }}
+                                </span>
+                            </td>
+                            <td>{{ log.country|default:"-" }}</td>
+                            <td>{{ log.timestamp|timesince }} ago</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: #666; text-align: center; padding: 2rem;">
+                No recent request logs available.
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+    <div class="card-header">
+        <h3>⚡ Quick Actions</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            {% if user.is_staff %}
+                <a href="/admin/ip_tracking/blockedip/" class="btn">Manage Blocked IPs</a>
+                <a href="/admin/ip_tracking/suspiciousip/" class="btn">Review Suspicious IPs</a>
+                <a href="/admin/ip_tracking/requestlog/" class="btn">View All Logs</a>
+                <a href="{% url 'admin_analytics' %}" class="btn btn-success">Advanced Analytics</a>
+            {% endif %}
+            <a href="{% url 'api_analytics' %}" class="btn" style="background: #6c757d;">API Analytics</a>
+            <a href="{% url 'health_check' %}" class="btn" style="background: #17a2b8;">Health Check</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-refresh the page every 30 seconds
+    setTimeout(function() {
+        location.reload();
+    }, 30000);
+    
+    // Add click handlers for IP addresses (you could expand this to show detailed reports)
+    document.querySelectorAll('.ip-address').forEach(function(element) {
+        element.style.cursor = 'pointer';
+        element.addEventListener('click', function() {
+            const ip = this.textContent;
+            alert('IP: ' + ip + '\nClick here would normally show detailed analysis');
+            // You could implement a modal or redirect to detailed IP analysis
+        });
+    });
+</script>
+{% endblock %}

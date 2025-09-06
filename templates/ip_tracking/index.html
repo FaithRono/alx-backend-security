@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - IP Tracking Security{% endblock %}
+
+{% block content %}
+<div class="hero" style="text-align: center; padding: 4rem 0; background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); border-radius: 10px; margin: 2rem 0;">
+    <h1 style="font-size: 3rem; margin-bottom: 1rem; color: #333;">IP Tracking Security</h1>
+    <p style="font-size: 1.2rem; color: #666; max-width: 800px; margin: 0 auto 2rem;">
+        Advanced IP tracking system for web security and analytics. Monitor, analyze, and protect your applications from malicious activities with real-time IP tracking and anomaly detection.
+    </p>
+    {% if not user.is_authenticated %}
+        <a href="{% url 'login' %}" class="btn" style="font-size: 1.1rem; padding: 1rem 2rem;">Access Dashboard</a>
+    {% else %}
+        <a href="{% url 'dashboard' %}" class="btn" style="font-size: 1.1rem; padding: 1rem 2rem;">Go to Dashboard</a>
+    {% endif %}
+</div>
+
+<div class="features" style="margin: 3rem 0;">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: #333;">Features</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div style="font-size: 3rem; color: #007bff; margin-bottom: 1rem;">🛡️</div>
+            <h3>IP Blacklisting</h3>
+            <p style="color: #666; margin-top: 0.5rem;">
+                Automatically block malicious IP addresses and prevent unauthorized access to your application.
+            </p>
+        </div>
+        
+        <div class="stat-card">
+            <div style="font-size: 3rem; color: #28a745; margin-bottom: 1rem;">🌍</div>
+            <h3>Geolocation Analytics</h3>
+            <p style="color: #666; margin-top: 0.5rem;">
+                Track user locations and analyze geographic patterns to enhance security and user experience.
+            </p>
+        </div>
+        
+        <div class="stat-card">
+            <div style="font-size: 3rem; color: #ffc107; margin-bottom: 1rem;">⚡</div>
+            <h3>Rate Limiting</h3>
+            <p style="color: #666; margin-top: 0.5rem;">
+                Prevent abuse with intelligent rate limiting for authenticated and anonymous users.
+            </p>
+        </div>
+        
+        <div class="stat-card">
+            <div style="font-size: 3rem; color: #dc3545; margin-bottom: 1rem;">🔍</div>
+            <h3>Anomaly Detection</h3>
+            <p style="color: #666; margin-top: 0.5rem;">
+                Advanced machine learning algorithms detect suspicious patterns and potential threats automatically.
+            </p>
+        </div>
+        
+        <div class="stat-card">
+            <div style="font-size: 3rem; color: #6610f2; margin-bottom: 1rem;">📊</div>
+            <h3>Real-time Analytics</h3>
+            <p style="color: #666; margin-top: 0.5rem;">
+                Comprehensive dashboards and reports provide insights into your application's security status.
+            </p>
+        </div>
+        
+        <div class="stat-card">
+            <div style="font-size: 3rem; color: #20c997; margin-bottom: 1rem;">🔒</div>
+            <h3>Privacy Compliant</h3>
+            <p style="color: #666; margin-top: 0.5rem;">
+                Built with GDPR and CCPA compliance in mind, including IP anonymization and data retention policies.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Security Benefits</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            <div>
+                <h4 style="color: #007bff; margin-bottom: 1rem;">🚫 Threat Prevention</h4>
+                <ul style="color: #666; line-height: 1.8;">
+                    <li>Block malicious IPs automatically</li>
+                    <li>Prevent DDoS and brute force attacks</li>
+                    <li>Stop bot traffic and scrapers</li>
+                    <li>Protect sensitive endpoints</li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 style="color: #28a745; margin-bottom: 1rem;">📈 Analytics & Insights</h4>
+                <ul style="color: #666; line-height: 1.8;">
+                    <li>Real-time traffic monitoring</li>
+                    <li>Geographic user distribution</li>
+                    <li>Request pattern analysis</li>
+                    <li>Performance metrics tracking</li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 style="color: #ffc107; margin-bottom: 1rem;">⚙️ Easy Management</h4>
+                <ul style="color: #666; line-height: 1.8;">
+                    <li>Django admin integration</li>
+                    <li>REST API for automation</li>
+                    <li>Command-line management tools</li>
+                    <li>Automated cleanup and maintenance</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="card">
+    <div class="card-header">
+        <h3>Quick Actions</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'dashboard' %}" class="btn">View Dashboard</a>
+            {% if user.is_staff %}
+                <a href="{% url 'admin_analytics' %}" class="btn">Admin Analytics</a>
+                <a href="/admin/ip_tracking/" class="btn">Manage IPs</a>
+            {% endif %}
+            <a href="{% url 'api_analytics' %}" class="btn" style="background: #6c757d;">API Analytics</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

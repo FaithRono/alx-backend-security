@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - IP Tracking Security{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
+    <div class="card" style="width: 100%; max-width: 400px;">
+        <div class="card-header">
+            <h2 style="text-align: center; margin: 0;">Login</h2>
+        </div>
+        <div class="card-body">
+            {% if error %}
+                <div class="alert alert-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label for="username" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Username:</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        required 
+                        style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;"
+                        autocomplete="username"
+                    >
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="password" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Password:</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        required 
+                        style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;"
+                        autocomplete="current-password"
+                    >
+                </div>
+                
+                <button 
+                    type="submit" 
+                    class="btn" 
+                    style="width: 100%; padding: 0.75rem; font-size: 1rem;"
+                >
+                    Login
+                </button>
+            </form>
+            
+            <div style="text-align: center; margin-top: 1rem; color: #666;">
+                <small>
+                    This login is rate-limited to 5 attempts per minute for security.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Security Notice</h3>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <strong>Rate Limiting Active:</strong> This login form is protected by rate limiting. 
+            Anonymous users are limited to 5 login attempts per minute. Excessive failed login 
+            attempts may result in temporary IP blocking.
+        </div>
+        
+        <h4 style="margin-top: 1.5rem; margin-bottom: 1rem;">Security Features:</h4>
+        <ul style="color: #666; line-height: 1.8;">
+            <li><strong>Rate Limiting:</strong> 5 requests per minute for anonymous users</li>
+            <li><strong>IP Tracking:</strong> All login attempts are logged with IP addresses</li>
+            <li><strong>Anomaly Detection:</strong> Suspicious patterns are automatically detected</li>
+            <li><strong>Geolocation:</strong> Login locations are tracked for security analysis</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
